@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
-import { AppService } from './app.service';
+import { AppService } from './app.service.js';
 
 @Controller('customer-orders')
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly appService: AppService) { }
 
   // RabbitMQ Handlers
   @EventPattern('order.created')
