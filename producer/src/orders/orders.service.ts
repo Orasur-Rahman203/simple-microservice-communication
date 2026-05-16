@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CreateOrderDto } from './order.dto';
+import { CreateOrderDto } from './order.dto.js';
 import { ClientProxy } from '@nestjs/microservices';
 import { timeout } from 'rxjs';
 
