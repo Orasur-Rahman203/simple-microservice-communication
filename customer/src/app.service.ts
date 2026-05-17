@@ -1,34 +1,35 @@
 import { Injectable } from '@nestjs/common';
-// import { PrismaService } from './prisma.service';
+import { DatabaseService } from './database/database.service.js';
+import { CreateOrderDto } from './order.dto.js';
 
 @Injectable()
 export class AppService {
-  // constructor(private readonly prisma: PrismaService) { }
-  private readonly orders: any[] = [];
-
+  constructor(private readonly prisma: DatabaseService) { }
 
   getHello(): string {
     return 'Hello World!';
   }
 
-  async handleOrderCreated(order: any) {
-    this.orders.push(order);
+  async handleOrderCreated(order: CreateOrderDto) {
 
-    // return await this.prisma.order.create({
-    //   data: {
-    //     name: order.name,
-    //     email: order.email,
-    //     quantity: order.quantity,
-    //     total: order.total,
-    //   },
-    // });
+    // For fix db connection error
+    const result = await this.prisma.order.create({
+      data: {
+        name: order.name,
+        email: order.email,
+        quantity: order.quantity,
+        total: order.total,
+      },
+    });
+    return result;
   }
 
   async getOrders() {
-    return this.orders;
-
-    //   return await this.prisma.order.findMany({
-    //     orderBy: { createdAt: 'desc' },
-    //   });
+    const orders = await this.prisma.order.findMany({
+      orderBy: {
+        createdAt: "desc",
+      }
+    });
+    return orders;
   }
 }
