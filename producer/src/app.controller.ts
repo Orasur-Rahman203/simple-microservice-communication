@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
-import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Ctx, EventPattern, MessagePattern, Payload, RmqContext } from '@nestjs/microservices';
 import { AppService } from './app.service.js';
 
 @Controller('producer-products')
@@ -19,6 +19,25 @@ export class AppController {
     return this.appService.getProducts();
   }
 
+  @EventPattern('product.updated')
+  async handleProductUpdated(@Payload() data: any, @Ctx() context: RmqContext) {
+    const channel = context.getChannelRef();
+    const originalMessage = context.getMessage();
+    console.log('Product updated event received via RMQ:', data);
+    await this.appService.handleProductUpdated(data);
+    channel.ack(originalMessage);
+  }
+
+  @EventPattern('product.deleted')
+  async handleProductDeleted(@Payload() data: any, @Ctx() context: RmqContext) {
+    const channel = context.getChannelRef();
+    const originalMessage = context.getMessage();
+    console.log('Product deleted event received via RMQ:', data);
+    await this.appService.handleProductDeleted(data);
+    channel.ack(originalMessage);
+  }
+
+
   // Direct HTTP Handlers
   @Post()
   placeOrderDirect(@Body() data: any) {
@@ -33,8 +52,18 @@ export class AppController {
     return this.appService.getProducts();
   }
 
-  @Get('hello')
-  getHello(): string {
-    return this.appService.getHello();
+  @Patch(':id')
+  async updateProduct(@Body() data: any, @Param('id') id: string) {
+    console.log('Product updated directly via HTTP:', data, id);
+    const updatedProduct = await this.appService.handleProductUpdated(data, id);
+    return { success: true, message: 'Product updated successfully directly to customer service', data: updatedProduct };
   }
+
+  @Delete(':id')
+  async deleteProductDirect(@Param('id') id: string) {
+    console.log('Product deleted directly via HTTP:', id);
+    const deletedProduct = await this.appService.handleProductDeleted({}, id);
+    return { success: true, message: 'Product deleted successfully directly to customer service', data: deletedProduct };
+  }
+
 }

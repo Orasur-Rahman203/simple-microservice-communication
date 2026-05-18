@@ -23,4 +23,23 @@ export class AppService {
       orderBy: { createdAt: 'desc' },
     });
   }
+
+  async handleProductUpdated(product: any, id?: string | number) {
+    const productId = Number(product.id || id);
+    return await this.database.product.update({
+      where: { id: productId },
+      data: {
+        name: product.name,
+        price: product.price,
+      },
+    });
+  }
+
+  async handleProductDeleted(product: any, id?: string | number) {
+    const productId = Number(product.id || id);
+    return await this.database.product.delete({
+      where: { id: productId },
+    });
+  }
 }
+

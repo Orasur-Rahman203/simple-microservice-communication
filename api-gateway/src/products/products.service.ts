@@ -18,4 +18,15 @@ export class ProductsService {
             .send({ cmd: 'fetch-products' }, {})
             .pipe(timeout(5000));
     }
+
+    updateProduct(product: CreateProductDto, id: string) {
+        this.rabbitClient.emit('product.updated', { id: Number(id), ...product });
+        return { success: true, message: 'Product updated successfully' };
+    }
+
+    deleteProduct(id: string) {
+        this.rabbitClient.emit('product.deleted', { id: Number(id) });
+        return { success: true, message: 'Product deleted successfully' };
+    }
+
 }
